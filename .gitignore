@@ -1,0 +1,54 @@
+# =========================
+# Java & Apache Maven
+# =========================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# =========================
+# IDEs & Editors
+# =========================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# =========================
+# Environment Variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Python (AI / ML)
+# =========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# =========================
+# Node.js / React Frontend
+# =========================
+node_modules/
+dist/
+build/
+
+# =========================
+# OS-Generated Files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
