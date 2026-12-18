@@ -1,9 +1,11 @@
 package com.agripulse.identity.service;
 
 import com.agripulse.identity.dto.AuthResponse;
+import com.agripulse.identity.dto.LoginRequest;
 import com.agripulse.identity.dto.RegisterRequest;
 import com.agripulse.identity.entity.User;
 import com.agripulse.identity.repository.UserRepository;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +50,25 @@ public class AuthService {
                 savedUser.getUsername(),
                 savedUser.getEmail(),
                 savedUser.getRole()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword()) || !user.isEnabled()) {
+            throw new BadCredentialsException("Invalid username or password");
+        }
+
+        String token = jwtService.generateToken(user.getUsername(), user.getRole());
+
+        return new AuthResponse(
+                token,
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole()
         );
     }
 }
