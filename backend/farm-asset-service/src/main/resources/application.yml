@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: farm-asset-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agripulse_farm_db
+    username: postgres
+    password: ${FARM_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+server:
+  port: 8082
