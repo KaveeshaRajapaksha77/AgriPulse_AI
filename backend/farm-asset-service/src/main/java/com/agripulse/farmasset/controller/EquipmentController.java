@@ -1,6 +1,7 @@
 package com.agripulse.farmasset.controller;
 
-import com.agripulse.farmasset.entity.Equipment;
+import com.agripulse.farmasset.dto.EquipmentRequest;
+import com.agripulse.farmasset.dto.EquipmentResponse;
 import com.agripulse.farmasset.entity.EquipmentStatus;
 import com.agripulse.farmasset.entity.EquipmentType;
 import com.agripulse.farmasset.service.EquipmentService;
@@ -30,33 +31,33 @@ public class EquipmentController {
     }
 
     @PostMapping("/farms/{farmId}")
-    public ResponseEntity<Equipment> createEquipment(
+    public ResponseEntity<EquipmentResponse> createEquipment(
             @PathVariable Long farmId,
-            @Valid @RequestBody Equipment equipment) {
-        Equipment createdEquipment = equipmentService.createEquipment(farmId, equipment);
+            @Valid @RequestBody EquipmentRequest request) {
+        EquipmentResponse createdEquipment = equipmentService.createEquipment(farmId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdEquipment);
     }
 
     @GetMapping
-    public ResponseEntity<List<Equipment>> getAllEquipment() {
+    public ResponseEntity<List<EquipmentResponse>> getAllEquipment() {
         return ResponseEntity.ok(equipmentService.getAllEquipment());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Equipment> getEquipmentById(@PathVariable Long id) {
+    public ResponseEntity<EquipmentResponse> getEquipmentById(@PathVariable Long id) {
         return ResponseEntity.ok(equipmentService.getEquipmentById(id));
     }
 
     @GetMapping("/farms/{farmId}")
-    public ResponseEntity<List<Equipment>> getEquipmentByFarmId(@PathVariable Long farmId) {
+    public ResponseEntity<List<EquipmentResponse>> getEquipmentByFarmId(@PathVariable Long farmId) {
         return ResponseEntity.ok(equipmentService.getEquipmentByFarmId(farmId));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Equipment> updateEquipment(
+    public ResponseEntity<EquipmentResponse> updateEquipment(
             @PathVariable Long id,
-            @Valid @RequestBody Equipment equipment) {
-        return ResponseEntity.ok(equipmentService.updateEquipment(id, equipment));
+            @Valid @RequestBody EquipmentRequest request) {
+        return ResponseEntity.ok(equipmentService.updateEquipment(id, request));
     }
 
     @DeleteMapping("/{id}")
@@ -66,17 +67,17 @@ public class EquipmentController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Equipment>> searchEquipmentByName(@RequestParam String name) {
+    public ResponseEntity<List<EquipmentResponse>> searchEquipmentByName(@RequestParam String name) {
         return ResponseEntity.ok(equipmentService.searchEquipmentByName(name));
     }
 
     @GetMapping("/type/{type}")
-    public ResponseEntity<List<Equipment>> getEquipmentByType(@PathVariable EquipmentType type) {
+    public ResponseEntity<List<EquipmentResponse>> getEquipmentByType(@PathVariable EquipmentType type) {
         return ResponseEntity.ok(equipmentService.getEquipmentByType(type));
     }
 
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<Equipment>> getEquipmentByStatus(@PathVariable EquipmentStatus status) {
+    public ResponseEntity<List<EquipmentResponse>> getEquipmentByStatus(@PathVariable EquipmentStatus status) {
         return ResponseEntity.ok(equipmentService.getEquipmentByStatus(status));
     }
 }

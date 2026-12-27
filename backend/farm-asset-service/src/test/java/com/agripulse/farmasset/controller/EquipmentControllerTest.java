@@ -1,10 +1,9 @@
 package com.agripulse.farmasset.controller;
 
-import com.agripulse.farmasset.entity.Equipment;
+import com.agripulse.farmasset.dto.EquipmentRequest;
+import com.agripulse.farmasset.dto.EquipmentResponse;
 import com.agripulse.farmasset.entity.EquipmentStatus;
 import com.agripulse.farmasset.entity.EquipmentType;
-import com.agripulse.farmasset.entity.Farm;
-import com.agripulse.farmasset.entity.FarmSizeUnit;
 import com.agripulse.farmasset.exception.GlobalExceptionHandler;
 import com.agripulse.farmasset.exception.ResourceNotFoundException;
 import com.agripulse.farmasset.service.EquipmentService;
@@ -20,7 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -61,23 +59,15 @@ class EquipmentControllerTest {
     private EquipmentService equipmentService;
 
     private MockMvc mockMvc;
-    private Farm sampleFarm;
-    private Equipment sampleEquipment;
+    private EquipmentResponse sampleResponse;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        sampleFarm = new Farm(
-                "Green Valley Farm",
-                "Kandy",
-                new BigDecimal("25.50"),
-                FarmSizeUnit.ACRES,
-                "Irrigated vegetable farm"
-        );
-        sampleFarm.setId(1L);
-
-        sampleEquipment = new Equipment(
+        LocalDateTime now = LocalDateTime.of(2026, 12, 18, 9, 0);
+        sampleResponse = new EquipmentResponse(
+                10L,
                 "EQ-PUMP-001",
                 "North Field Irrigation Pump",
                 EquipmentType.IRRIGATION_PUMP,
@@ -85,16 +75,16 @@ class EquipmentControllerTest {
                 "CR 15-3",
                 LocalDate.of(2025, 3, 15),
                 EquipmentStatus.ACTIVE,
-                sampleFarm
+                1L,
+                "Green Valley Farm",
+                now,
+                now
         );
-        sampleEquipment.setId(10L);
-        sampleEquipment.setCreatedAt(LocalDateTime.of(2026, 12, 18, 9, 0));
-        sampleEquipment.setUpdatedAt(LocalDateTime.of(2026, 12, 18, 9, 0));
     }
 
     @Test
     void createEquipment_shouldReturn201Created() throws Exception {
-        when(equipmentService.createEquipment(eq(1L), any(Equipment.class))).thenReturn(sampleEquipment);
+        when(equipmentService.createEquipment(eq(1L), any(EquipmentRequest.class))).thenReturn(sampleResponse);
 
         mockMvc.perform(post("/api/equipment/farms/1")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -106,14 +96,7 @@ class EquipmentControllerTest {
                                   "manufacturer": "Grundfos",
                                   "model": "CR 15-3",
                                   "installationDate": "2025-03-15",
-                                  "status": "ACTIVE",
-                                  "farm": {
-                                    "id": 1,
-                                    "name": "Green Valley Farm",
-                                    "location": "Kandy",
-                                    "size": 25.50,
-                                    "sizeUnit": "ACRES"
-                                  }
+                                  "status": "ACTIVE"
                                 }
                                 """))
                 .andExpect(status().isCreated())
@@ -121,9 +104,11 @@ class EquipmentControllerTest {
                 .andExpect(jsonPath("$.equipmentCode").value("EQ-PUMP-001"))
                 .andExpect(jsonPath("$.name").value("North Field Irrigation Pump"))
                 .andExpect(jsonPath("$.type").value("IRRIGATION_PUMP"))
-                .andExpect(jsonPath("$.status").value("ACTIVE"));
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.farmId").value(1))
+                .andExpect(jsonPath("$.farmName").value("Green Valley Farm"));
 
-        verify(equipmentService).createEquipment(eq(1L), any(Equipment.class));
+        verify(equipmentService).createEquipment(eq(1L), any(EquipmentRequest.class));
     }
 
     @Test
@@ -147,7 +132,7 @@ class EquipmentControllerTest {
 
     @Test
     void getAllEquipment_shouldReturn200AndList() throws Exception {
-        when(equipmentService.getAllEquipment()).thenReturn(List.of(sampleEquipment));
+        when(equipmentService.getAllEquipment()).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/equipment"))
                 .andExpect(status().isOk())
@@ -159,7 +144,7 @@ class EquipmentControllerTest {
 
     @Test
     void getEquipmentById_whenExists_shouldReturn200() throws Exception {
-        when(equipmentService.getEquipmentById(10L)).thenReturn(sampleEquipment);
+        when(equipmentService.getEquipmentById(10L)).thenReturn(sampleResponse);
 
         mockMvc.perform(get("/api/equipment/10"))
                 .andExpect(status().isOk())
@@ -183,7 +168,7 @@ class EquipmentControllerTest {
 
     @Test
     void getEquipmentByFarmId_shouldReturn200AndList() throws Exception {
-        when(equipmentService.getEquipmentByFarmId(1L)).thenReturn(List.of(sampleEquipment));
+        when(equipmentService.getEquipmentByFarmId(1L)).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/equipment/farms/1"))
                 .andExpect(status().isOk())
@@ -206,7 +191,8 @@ class EquipmentControllerTest {
 
     @Test
     void updateEquipment_shouldReturn200AndUpdatedEquipment() throws Exception {
-        Equipment updated = new Equipment(
+        EquipmentResponse updated = new EquipmentResponse(
+                10L,
                 "EQ-PUMP-001",
                 "Updated Pump",
                 EquipmentType.IRRIGATION_PUMP,
@@ -214,11 +200,13 @@ class EquipmentControllerTest {
                 "CR 20-3",
                 LocalDate.of(2025, 4, 1),
                 EquipmentStatus.UNDER_MAINTENANCE,
-                sampleFarm
+                1L,
+                "Green Valley Farm",
+                sampleResponse.getCreatedAt(),
+                sampleResponse.getUpdatedAt()
         );
-        updated.setId(10L);
 
-        when(equipmentService.updateEquipment(eq(10L), any(Equipment.class))).thenReturn(updated);
+        when(equipmentService.updateEquipment(eq(10L), any(EquipmentRequest.class))).thenReturn(updated);
 
         mockMvc.perform(put("/api/equipment/10")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -230,14 +218,7 @@ class EquipmentControllerTest {
                                   "manufacturer": "Grundfos",
                                   "model": "CR 20-3",
                                   "installationDate": "2025-04-01",
-                                  "status": "UNDER_MAINTENANCE",
-                                  "farm": {
-                                    "id": 1,
-                                    "name": "Green Valley Farm",
-                                    "location": "Kandy",
-                                    "size": 25.50,
-                                    "sizeUnit": "ACRES"
-                                  }
+                                  "status": "UNDER_MAINTENANCE"
                                 }
                                 """))
                 .andExpect(status().isOk())
@@ -245,7 +226,7 @@ class EquipmentControllerTest {
                 .andExpect(jsonPath("$.name").value("Updated Pump"))
                 .andExpect(jsonPath("$.status").value("UNDER_MAINTENANCE"));
 
-        verify(equipmentService).updateEquipment(eq(10L), any(Equipment.class));
+        verify(equipmentService).updateEquipment(eq(10L), any(EquipmentRequest.class));
     }
 
     @Test
@@ -271,7 +252,7 @@ class EquipmentControllerTest {
 
     @Test
     void searchEquipmentByName_shouldReturnMatchingEquipment() throws Exception {
-        when(equipmentService.searchEquipmentByName("pump")).thenReturn(List.of(sampleEquipment));
+        when(equipmentService.searchEquipmentByName("pump")).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/equipment/search").param("name", "pump"))
                 .andExpect(status().isOk())
@@ -283,7 +264,7 @@ class EquipmentControllerTest {
 
     @Test
     void getEquipmentByType_shouldReturnMatchingEquipment() throws Exception {
-        when(equipmentService.getEquipmentByType(EquipmentType.IRRIGATION_PUMP)).thenReturn(List.of(sampleEquipment));
+        when(equipmentService.getEquipmentByType(EquipmentType.IRRIGATION_PUMP)).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/equipment/type/IRRIGATION_PUMP"))
                 .andExpect(status().isOk())
@@ -295,7 +276,7 @@ class EquipmentControllerTest {
 
     @Test
     void getEquipmentByStatus_shouldReturnMatchingEquipment() throws Exception {
-        when(equipmentService.getEquipmentByStatus(EquipmentStatus.ACTIVE)).thenReturn(List.of(sampleEquipment));
+        when(equipmentService.getEquipmentByStatus(EquipmentStatus.ACTIVE)).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/equipment/status/ACTIVE"))
                 .andExpect(status().isOk())

@@ -1,6 +1,7 @@
 package com.agripulse.farmasset.controller;
 
-import com.agripulse.farmasset.entity.Farm;
+import com.agripulse.farmasset.dto.FarmRequest;
+import com.agripulse.farmasset.dto.FarmResponse;
 import com.agripulse.farmasset.service.FarmService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,24 +29,26 @@ public class FarmController {
     }
 
     @PostMapping
-    public ResponseEntity<Farm> createFarm(@Valid @RequestBody Farm farm) {
-        Farm createdFarm = farmService.createFarm(farm);
+    public ResponseEntity<FarmResponse> createFarm(@Valid @RequestBody FarmRequest request) {
+        FarmResponse createdFarm = farmService.createFarm(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdFarm);
     }
 
     @GetMapping
-    public ResponseEntity<List<Farm>> getAllFarms() {
+    public ResponseEntity<List<FarmResponse>> getAllFarms() {
         return ResponseEntity.ok(farmService.getAllFarms());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Farm> getFarmById(@PathVariable Long id) {
+    public ResponseEntity<FarmResponse> getFarmById(@PathVariable Long id) {
         return ResponseEntity.ok(farmService.getFarmById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Farm> updateFarm(@PathVariable Long id, @Valid @RequestBody Farm farm) {
-        return ResponseEntity.ok(farmService.updateFarm(id, farm));
+    public ResponseEntity<FarmResponse> updateFarm(
+            @PathVariable Long id,
+            @Valid @RequestBody FarmRequest request) {
+        return ResponseEntity.ok(farmService.updateFarm(id, request));
     }
 
     @DeleteMapping("/{id}")
@@ -55,12 +58,12 @@ public class FarmController {
     }
 
     @GetMapping("/search/name")
-    public ResponseEntity<List<Farm>> searchFarmsByName(@RequestParam String name) {
+    public ResponseEntity<List<FarmResponse>> searchFarmsByName(@RequestParam String name) {
         return ResponseEntity.ok(farmService.searchFarmsByName(name));
     }
 
     @GetMapping("/search/location")
-    public ResponseEntity<List<Farm>> searchFarmsByLocation(@RequestParam String location) {
+    public ResponseEntity<List<FarmResponse>> searchFarmsByLocation(@RequestParam String location) {
         return ResponseEntity.ok(farmService.searchFarmsByLocation(location));
     }
 }

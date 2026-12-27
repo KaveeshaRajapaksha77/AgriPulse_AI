@@ -1,6 +1,7 @@
 package com.agripulse.farmasset.controller;
 
-import com.agripulse.farmasset.entity.Farm;
+import com.agripulse.farmasset.dto.FarmRequest;
+import com.agripulse.farmasset.dto.FarmResponse;
 import com.agripulse.farmasset.entity.FarmSizeUnit;
 import com.agripulse.farmasset.exception.GlobalExceptionHandler;
 import com.agripulse.farmasset.exception.ResourceNotFoundException;
@@ -57,27 +58,28 @@ class FarmControllerTest {
     private FarmService farmService;
 
     private MockMvc mockMvc;
-    private Farm sampleFarm;
+    private FarmResponse sampleResponse;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
-        sampleFarm = new Farm(
+        LocalDateTime now = LocalDateTime.of(2026, 12, 18, 9, 0);
+        sampleResponse = new FarmResponse(
+                1L,
                 "Green Valley Farm",
                 "Kandy",
                 new BigDecimal("25.50"),
                 FarmSizeUnit.ACRES,
-                "Irrigated vegetable farm"
+                "Irrigated vegetable farm",
+                now,
+                now
         );
-        sampleFarm.setId(1L);
-        sampleFarm.setCreatedAt(LocalDateTime.of(2026, 12, 18, 9, 0));
-        sampleFarm.setUpdatedAt(LocalDateTime.of(2026, 12, 18, 9, 0));
     }
 
     @Test
     void createFarm_shouldReturn201Created() throws Exception {
-        when(farmService.createFarm(any(Farm.class))).thenReturn(sampleFarm);
+        when(farmService.createFarm(any(FarmRequest.class))).thenReturn(sampleResponse);
 
         mockMvc.perform(post("/api/farms")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -97,7 +99,7 @@ class FarmControllerTest {
                 .andExpect(jsonPath("$.size").value(25.50))
                 .andExpect(jsonPath("$.sizeUnit").value("ACRES"));
 
-        verify(farmService).createFarm(any(Farm.class));
+        verify(farmService).createFarm(any(FarmRequest.class));
     }
 
     @Test
@@ -121,9 +123,10 @@ class FarmControllerTest {
 
     @Test
     void getAllFarms_shouldReturn200AndList() throws Exception {
-        Farm secondFarm = new Farm("Sunrise Acres", "Matale", new BigDecimal("12.00"), FarmSizeUnit.HECTARES, null);
-        secondFarm.setId(2L);
-        when(farmService.getAllFarms()).thenReturn(List.of(sampleFarm, secondFarm));
+        FarmResponse secondResponse = new FarmResponse(
+                2L, "Sunrise Acres", "Matale", new BigDecimal("12.00"), FarmSizeUnit.HECTARES, null, null, null
+        );
+        when(farmService.getAllFarms()).thenReturn(List.of(sampleResponse, secondResponse));
 
         mockMvc.perform(get("/api/farms"))
                 .andExpect(status().isOk())
@@ -136,7 +139,7 @@ class FarmControllerTest {
 
     @Test
     void getFarmById_whenExists_shouldReturn200() throws Exception {
-        when(farmService.getFarmById(1L)).thenReturn(sampleFarm);
+        when(farmService.getFarmById(1L)).thenReturn(sampleResponse);
 
         mockMvc.perform(get("/api/farms/1"))
                 .andExpect(status().isOk())
@@ -160,16 +163,18 @@ class FarmControllerTest {
 
     @Test
     void updateFarm_shouldReturn200AndUpdatedFarm() throws Exception {
-        Farm updatedFarm = new Farm(
+        FarmResponse updatedResponse = new FarmResponse(
+                1L,
                 "Green Valley Estate",
                 "Nuwara Eliya",
                 new BigDecimal("40.00"),
                 FarmSizeUnit.HECTARES,
-                "Updated description"
+                "Updated description",
+                sampleResponse.getCreatedAt(),
+                sampleResponse.getUpdatedAt()
         );
-        updatedFarm.setId(1L);
 
-        when(farmService.updateFarm(eq(1L), any(Farm.class))).thenReturn(updatedFarm);
+        when(farmService.updateFarm(eq(1L), any(FarmRequest.class))).thenReturn(updatedResponse);
 
         mockMvc.perform(put("/api/farms/1")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -187,7 +192,7 @@ class FarmControllerTest {
                 .andExpect(jsonPath("$.name").value("Green Valley Estate"))
                 .andExpect(jsonPath("$.sizeUnit").value("HECTARES"));
 
-        verify(farmService).updateFarm(eq(1L), any(Farm.class));
+        verify(farmService).updateFarm(eq(1L), any(FarmRequest.class));
     }
 
     @Test
@@ -213,7 +218,7 @@ class FarmControllerTest {
 
     @Test
     void searchFarmsByName_shouldReturnMatchingFarms() throws Exception {
-        when(farmService.searchFarmsByName("valley")).thenReturn(List.of(sampleFarm));
+        when(farmService.searchFarmsByName("valley")).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/farms/search/name").param("name", "valley"))
                 .andExpect(status().isOk())
@@ -225,7 +230,7 @@ class FarmControllerTest {
 
     @Test
     void searchFarmsByLocation_shouldReturnMatchingFarms() throws Exception {
-        when(farmService.searchFarmsByLocation("kandy")).thenReturn(List.of(sampleFarm));
+        when(farmService.searchFarmsByLocation("kandy")).thenReturn(List.of(sampleResponse));
 
         mockMvc.perform(get("/api/farms/search/location").param("location", "kandy"))
                 .andExpect(status().isOk())
