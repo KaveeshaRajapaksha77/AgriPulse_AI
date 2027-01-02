@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: telemetry-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agripulse_telemetry_db
+    username: postgres
+    password: ${TELEMETRY_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+server:
+  port: 8083
